@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# PlayHub Frontend
 
-## Getting Started
+## Architecture and request flow
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```mermaid
+flowchart LR
+N0["Browser"] --> N1["Next.js home page"] --> N2["LeeHubLayout preview"]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Actual selected folder structure
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```text
+playhub-frontend/
+src/app/{admin/,api/,layout-preview/,legacy-playhub/,utils/,page.js,layout.js,globals.css,icon.jpg,icon.png}
+src/lib/{admin-auth.js,admin-backend.js,videos.ts}
+public/
+.env.local.example
+package.json
+package-lock.json
+next.config.mjs
+README.md
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Paths are from inspected repository listings; braces group actual siblings. Unexpanded directories and ancillary configuration are omitted.
 
-## Learn More
+## Local installation
 
-To learn more about Next.js, take a look at the following resources:
+Use a maintained Node.js version compatible with the manifest. Run npm.cmd ci. Run npm.cmd run dev and open http://localhost:3000.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Engineering review
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Home delegates to layout-preview/page. Supabase dependency and admin helper files exist; actual payment and backend integration not verified. Review server-side admin authorization and environment exposure.
 
-## Deploy on Vercel
+## Verification and release
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run npm.cmd run build and verify responsive pages and error states. Capture genuine screenshots after running. No verified public URL. Source review only: no runtime tests, screenshots or application repairs performed.
