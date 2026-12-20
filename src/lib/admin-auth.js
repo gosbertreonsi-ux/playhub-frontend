@@ -2,6 +2,8 @@ import "server-only";
 
 import {
   createHmac,
+  createHash,
+  randomBytes,
   timingSafeEqual,
 } from "node:crypto";
 
@@ -11,8 +13,8 @@ const COOKIE_NAME = "leehub_admin";
 const SESSION_DURATION = 60 * 60 * 8;
 
 function secureCompare(a, b) {
-  const left = Buffer.from(String(a));
-  const right = Buffer.from(String(b));
+  const left = createHash("sha256").update(String(a)).digest();
+  const right = createHash("sha256").update(String(b)).digest();
 
   return (
     left.length === right.length &&
@@ -23,7 +25,7 @@ function secureCompare(a, b) {
 function getSecret() {
   const secret = process.env.ADMIN_SESSION_SECRET;
 
-  if (!secret || secret.length < 32) {
+  if (!secret || Buffer.byteLength(secret, "utf8") < 32) {
     throw new Error(
       "ADMIN_SESSION_SECRET must contain at least 32 characters"
     );
@@ -60,7 +62,7 @@ export async function startAdminSession() {
   const expiresAt =
     Date.now() + SESSION_DURATION * 1000;
 
-  const payload = String(expiresAt);
+  const payload = `${expiresAt}:${randomBytes(24).toString("hex")}`;
   const token = `${payload}.${sign(payload)}`;
 
   const cookieStore = await cookies();
@@ -85,10 +87,12 @@ export async function isAdmin() {
   if (parts.length !== 2) return false;
 
   const [payload, receivedSignature] = parts;
-  const expiry = Number(payload);
+  const [expiryText, nonce, ...extra] = payload.split(":");
+  if (extra.length || !/^[a-f0-9]{48}$/.test(nonce || "")) return false;
+  const expiry = Number(expiryText);
 
   if (!Number.isSafeInteger(expiry)) return false;
-  if (expiry <= Date.now()) return false;
+  if (expiry <= Date.now() || expiry > Date.now() + SESSION_DURATION * 1000) return false;
 
   return secureCompare(
     receivedSignature,
