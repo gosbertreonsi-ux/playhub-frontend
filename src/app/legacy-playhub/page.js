@@ -1124,6 +1124,3 @@ export default function PlayHubHome() {
     </div>
   );
 }
-export default function HomePage() {
-  return <LeeHubLayout />;
-}
