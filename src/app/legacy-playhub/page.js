@@ -131,7 +131,8 @@ export default function PlayHubHome() {
 
   // FETCH CLOUD VIDEOS ON MOUNT
   useEffect(() => {
-    fetchCloudVideos();
+    const timer = setTimeout(() => { void fetchCloudVideos(); }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // POLL SITE-WIDE PAYMENT STATUS
@@ -355,15 +356,8 @@ export default function PlayHubHome() {
   const getTimeAgo = (isoString) => {
     if (!isoString) return 'just now';
 
-    const mins = Math.round((Date.now() - new Date(isoString).getTime()) / 60000);
-    if (mins < 1) return 'just now';
-    if (mins === 1) return '1m ago';
-    if (mins < 60) return `${mins}m ago`;
-
-    const hrs = Math.round(mins / 60);
-    if (hrs < 24) return `${hrs}h ago`;
-
-    return `${Math.round(hrs / 24)}d ago`;
+    const date = new Date(isoString);
+    return Number.isNaN(date.getTime()) ? 'Unknown date' : date.toISOString().slice(0, 10);
   };
 
   // FILTERING LOGIC
