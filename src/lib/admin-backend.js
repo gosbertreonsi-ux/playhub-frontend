@@ -27,6 +27,8 @@ export async function adminBackendRequest(
         Authorization: `Bearer ${adminToken}`,
       },
       cache: "no-store",
+      redirect: "error",
+      signal: options.signal ?? AbortSignal.timeout(15000),
     }
   );
 
