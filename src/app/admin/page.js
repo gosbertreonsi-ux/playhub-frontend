@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 
 import {
   ArrowLeft,
@@ -127,12 +128,14 @@ export default function AdminDashboard() {
   }
 
   useEffect(() => {
-    checkSession();
+    const timer = setTimeout(() => { void checkSession(); }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     if (isAuthenticated) {
-      fetchUploadedVideos();
+      const timer = setTimeout(() => { void fetchUploadedVideos(); }, 0);
+      return () => clearTimeout(timer);
     }
   }, [isAuthenticated]);
 
@@ -524,9 +527,9 @@ export default function AdminDashboard() {
               Protected access
             </span>
 
-            <a href="/" className="hover:text-white">
+            <Link href="/" className="hover:text-white">
               Return home
-            </a>
+            </Link>
           </div>
         </form>
       </main>
@@ -548,13 +551,13 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-3">
-            <a
+            <Link
               href="/"
               className="flex items-center gap-2 rounded-xl border border-[#28412F] px-3 py-2 text-sm hover:bg-[#142A1D]"
             >
               <ArrowLeft size={16} />
               Home
-            </a>
+            </Link>
 
             <button
               onClick={handleLogout}
